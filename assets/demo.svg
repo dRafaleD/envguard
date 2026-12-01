@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="430" viewBox="0 0 880 430">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="880" height="430" rx="14" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <rect x="24" y="20" width="832" height="390" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>
+    <rect x="24" y="20" width="832" height="36" rx="12" fill="#161b22"/>
+    <rect x="24" y="44" width="832" height="12" fill="#161b22"/>
+    <circle cx="48" cy="38" r="6" fill="#ff5f56"/>
+    <circle cx="68" cy="38" r="6" fill="#ffbd2e"/>
+    <circle cx="88" cy="38" r="6" fill="#27c93f"/>
+    <text x="440" y="43" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">envguard — .env &amp; Config Linter</text>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">
+    <text x="44" y="84" fill="#58a6ff">$</text>
+    <text x="60" y="84" fill="#e6edf3">envguard --example examples/.env.example --env examples/.env.good</text>
+    <text x="44" y="108" fill="#39c5cf" font-weight="bold">envguard</text>
+    <text x="116" y="108" fill="#c9d1d9">Checked 6 rule(s) against </text>
+    <text x="326" y="108" fill="#ffffff" font-weight="bold">examples/.env.good</text>
+    <text x="44" y="130" fill="#3fb950" font-weight="bold">✔ All environment variables are valid!</text>
+
+    <text x="44" y="168" fill="#58a6ff">$</text>
+    <text x="60" y="168" fill="#e6edf3">envguard --example examples/.env.example --env examples/.env.bad</text>
+    <text x="44" y="192" fill="#39c5cf" font-weight="bold">envguard</text>
+    <text x="116" y="192" fill="#c9d1d9">Checked 6 rule(s) against </text>
+    <text x="326" y="192" fill="#ffffff" font-weight="bold">examples/.env.bad</text>
+
+    <text x="58" y="222" fill="#f85149" font-weight="bold">ERROR</text>
+    <text x="108" y="222" fill="#8b949e">[INVALID_TYPE]</text>
+    <text x="230" y="222" fill="#e6edf3">Expected valid port (1-65535) for 'PORT', got 'not_a_number' (line 1)</text>
+
+    <text x="58" y="246" fill="#f85149" font-weight="bold">ERROR</text>
+    <text x="108" y="246" fill="#8b949e">[INVALID_ENUM]</text>
+    <text x="230" y="246" fill="#e6edf3">Invalid value 'qa' for 'APP_ENV'. Allowed: [dev, staging, prod] (line 2)</text>
+
+    <text x="58" y="270" fill="#f85149" font-weight="bold">ERROR</text>
+    <text x="108" y="270" fill="#8b949e">[INVALID_TYPE]</text>
+    <text x="230" y="270" fill="#e6edf3">Expected boolean (true/false/1/0) for 'DEBUG', got 'maybe' (line 3)</text>
+
+    <text x="58" y="294" fill="#f85149" font-weight="bold">ERROR</text>
+    <text x="108" y="294" fill="#8b949e">[INVALID_TYPE]</text>
+    <text x="230" y="294" fill="#e6edf3">Expected valid URL for 'DATABASE_URL', got 'invalid-url' (line 4)</text>
+
+    <text x="58" y="318" fill="#d29922" font-weight="bold">WARN </text>
+    <text x="108" y="318" fill="#8b949e">[PLACEHOLDER_VALUE]</text>
+    <text x="270" y="318" fill="#e6edf3">Variable 'JWT_SECRET' looks like an unreplaced placeholder (line 5)</text>
+
+    <text x="58" y="342" fill="#d29922" font-weight="bold">WARN </text>
+    <text x="108" y="342" fill="#8b949e">[UNDOCUMENTED_VAR]</text>
+    <text x="262" y="342" fill="#e6edf3">Variable 'UNDOCUMENTED_FLAG' is not documented in schema (line 6)</text>
+
+    <text x="44" y="378" fill="#c9d1d9">Summary: </text>
+    <text x="116" y="378" fill="#f85149" font-weight="bold">4</text>
+    <text x="130" y="378" fill="#c9d1d9">error(s), </text>
+    <text x="210" y="378" fill="#d29922" font-weight="bold">2</text>
+    <text x="224" y="378" fill="#c9d1d9">warning(s)  </text>
+    <text x="326" y="378" fill="#8b949e">(exit code 1)</text>
+  </g>
+</svg>
