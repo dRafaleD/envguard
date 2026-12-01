@@ -3,7 +3,10 @@ mod validator;
 
 use clap::{Parser, ValueEnum};
 use colored::*;
-use parser::{generate_schema_from_env, parse_env_file, parse_schema_file, EnvEntry, ParsedEnv};
+use parser::{
+    append_missing_keys, generate_schema_from_env, parse_env_file, parse_schema_file, EnvEntry,
+    ParsedEnv,
+};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -46,6 +49,10 @@ struct Cli {
     /// Generate a typed .env.example schema from the target .env file and print to stdout
     #[arg(short, long)]
     generate: bool,
+
+    /// Append missing variables from .env.example into the target .env file
+    #[arg(long)]
+    fix: bool,
 }
 
 fn load_process_env(schema_keys: &[String]) -> ParsedEnv {
@@ -171,6 +178,33 @@ fn main() -> ExitCode {
             }
         }
     };
+
+    if cli.fix && !cli.from_env {
+        match append_missing_keys(&cli.env, &schema, &parsed_env) {
+            Ok(added) if added.is_empty() => {
+                println!(
+                    "{} No missing variables to append to {}",
+                    "envguard".bold().cyan(),
+                    cli.env.display()
+                );
+                return ExitCode::SUCCESS;
+            }
+            Ok(added) => {
+                println!(
+                    "{} Appended {} missing variable(s) to {}: {}",
+                    "✔".green().bold(),
+                    added.len(),
+                    cli.env.display(),
+                    added.join(", ").bold()
+                );
+                return ExitCode::SUCCESS;
+            }
+            Err(e) => {
+                eprintln!("{} {}", "error:".red().bold(), e);
+                return ExitCode::from(2);
+            }
+        }
+    }
 
     let report = validate(&schema, &parsed_env, cli.strict);
 

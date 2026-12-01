@@ -10,9 +10,10 @@ A fast, zero-runtime-dependency `.env` and environment variable linter written i
 
 ## Features
 
-- **Typed schema annotations in comments:** `@type:int|float|bool|port|url|email|enum(a,b,c)`, `@required`, `@optional`, `@min:N`, `@max:N`, `@secret`
+- **Typed schema annotations in comments:** `@type:int|float|bool|port|url|email|enum(a,b,c)`, `@regex:<pattern>`, `@required`, `@optional`, `@min:N`, `@max:N`, `@secret`
 - **Secret redaction:** Variables marked with `@secret` are never leaked in error logs
 - **Placeholder detection:** Flags unreplaced values such as `CHANGEME`, `your_api_key_here`, `TODO`
+- **Auto-sync (`--fix`):** Appends missing keys from `.env.example` into your `.env` file in one command
 - **Schema generator (`--generate`):** Automatically creates a typed `.env.example` from an existing `.env` file with secrets masked
 - **CI/CD ready:** Supports `--format text`, `--format json`, and `--format github` (native GitHub Actions annotations)
 

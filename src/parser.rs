@@ -18,6 +18,7 @@ pub enum ValueType {
 #[derive(Debug, Clone)]
 pub struct VarRule {
     pub key: String,
+    pub default_value: String,
     pub value_type: ValueType,
     pub required: bool,
     pub secret: bool,
@@ -91,11 +92,12 @@ pub fn parse_schema_str(content: &str) -> ParsedSchema {
             continue;
         }
 
-        if let Some((key, _val)) = split_kv(line) {
+        if let Some((key, val)) = split_kv(line) {
             let inferred_type = pending_type.take().unwrap_or(ValueType::String);
             let required = pending_required.take().unwrap_or(true);
             let rule = VarRule {
                 key: key.clone(),
+                default_value: val,
                 value_type: inferred_type,
                 required,
                 secret: pending_secret,
@@ -150,6 +152,48 @@ pub fn parse_env_str(content: &str) -> ParsedEnv {
     }
 
     parsed
+}
+
+pub fn append_missing_keys(
+    env_path: &Path,
+    schema: &ParsedSchema,
+    env: &ParsedEnv,
+) -> Result<Vec<String>, String> {
+    use std::fs::OpenOptions;
+    use std::io::Write;
+
+    let missing: Vec<&VarRule> = schema
+        .rules
+        .iter()
+        .filter(|r| !env.map.contains_key(&r.key))
+        .collect();
+
+    if missing.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let existing = fs::read_to_string(env_path).unwrap_or_default();
+    let needs_leading_newline = !existing.is_empty() && !existing.ends_with('\n');
+
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(env_path)
+        .map_err(|e| format!("Failed to open '{}' for writing: {}", env_path.display(), e))?;
+
+    if needs_leading_newline {
+        writeln!(file).map_err(|e| format!("Write error: {}", e))?;
+    }
+    writeln!(file, "\n# Added by envguard --fix").map_err(|e| format!("Write error: {}", e))?;
+
+    let mut added = Vec::new();
+    for rule in missing {
+        writeln!(file, "{}={}", rule.key, rule.default_value)
+            .map_err(|e| format!("Write error: {}", e))?;
+        added.push(rule.key.clone());
+    }
+
+    Ok(added)
 }
 
 pub fn generate_schema_from_env(env: &ParsedEnv) -> String {
