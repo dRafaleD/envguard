@@ -1,4 +1,5 @@
 use crate::parser::{EnvEntry, ParsedEnv, ParsedSchema, ValueType, VarRule};
+use regex::Regex;
 use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -244,6 +245,37 @@ fn validate_entry(rule: &VarRule, entry: &EnvEntry, diagnostics: &mut Vec<Diagno
             }
         }
     }
+
+    if let Some(pattern) = &rule.regex_pattern {
+        match Regex::new(pattern) {
+            Ok(re) => {
+                if !re.is_match(val) {
+                    diagnostics.push(Diagnostic {
+                        severity: Severity::Error,
+                        code: "REGEX_MISMATCH".to_string(),
+                        key: rule.key.clone(),
+                        line: Some(entry.line),
+                        message: format!(
+                            "Value {} for '{}' does not match pattern /{}/",
+                            display_val, rule.key, pattern
+                        ),
+                    });
+                }
+            }
+            Err(err) => {
+                diagnostics.push(Diagnostic {
+                    severity: Severity::Error,
+                    code: "INVALID_SCHEMA_REGEX".to_string(),
+                    key: rule.key.clone(),
+                    line: Some(rule.line),
+                    message: format!(
+                        "Invalid regex '{}' in schema for '{}': {}",
+                        pattern, rule.key, err
+                    ),
+                });
+            }
+        }
+    }
 }
 
 fn check_bounds(rule: &VarRule, val: f64, line: usize, diagnostics: &mut Vec<Diagnostic>) {
@@ -314,5 +346,18 @@ mod tests {
         let env = parse_env_str("PORT=8080\nUNKNOWN=foo\n");
         let report = validate(&schema, &env, true);
         assert_eq!(report.error_count, 1);
+    }
+
+    #[test]
+    fn validates_regex_directive() {
+        let schema = parse_schema_str("# @regex:^sk_[a-z0-9]{6,}$ @secret\nAPI_KEY=sk_123456\n");
+        let ok_env = parse_env_str("API_KEY=sk_abc12345\n");
+        assert_eq!(validate(&schema, &ok_env, false).error_count, 0);
+
+        let bad_env = parse_env_str("API_KEY=pk_invalid\n");
+        let report = validate(&schema, &bad_env, false);
+        assert_eq!(report.error_count, 1);
+        assert_eq!(report.diagnostics[0].code, "REGEX_MISMATCH");
+        assert!(report.diagnostics[0].message.contains("<redacted>"));
     }
 }

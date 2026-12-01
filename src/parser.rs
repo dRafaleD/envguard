@@ -23,6 +23,7 @@ pub struct VarRule {
     pub secret: bool,
     pub min: Option<f64>,
     pub max: Option<f64>,
+    pub regex_pattern: Option<String>,
     pub line: usize,
 }
 
@@ -60,6 +61,7 @@ pub fn parse_schema_str(content: &str) -> ParsedSchema {
     let mut pending_secret = false;
     let mut pending_min: Option<f64> = None;
     let mut pending_max: Option<f64> = None;
+    let mut pending_regex: Option<String> = None;
 
     for (idx, raw_line) in content.lines().enumerate() {
         let line_no = idx + 1;
@@ -71,6 +73,7 @@ pub fn parse_schema_str(content: &str) -> ParsedSchema {
             pending_secret = false;
             pending_min = None;
             pending_max = None;
+            pending_regex = None;
             continue;
         }
 
@@ -83,6 +86,7 @@ pub fn parse_schema_str(content: &str) -> ParsedSchema {
                 &mut pending_secret,
                 &mut pending_min,
                 &mut pending_max,
+                &mut pending_regex,
             );
             continue;
         }
@@ -97,6 +101,7 @@ pub fn parse_schema_str(content: &str) -> ParsedSchema {
                 secret: pending_secret,
                 min: pending_min.take(),
                 max: pending_max.take(),
+                regex_pattern: pending_regex.take(),
                 line: line_no,
             };
             pending_secret = false;
@@ -244,6 +249,7 @@ fn parse_directives(
     pending_secret: &mut bool,
     pending_min: &mut Option<f64>,
     pending_max: &mut Option<f64>,
+    pending_regex: &mut Option<String>,
 ) {
     for token in text.split_whitespace() {
         if let Some(rest) = token.strip_prefix("@type:") {
@@ -261,6 +267,10 @@ fn parse_directives(
         } else if let Some(rest) = token.strip_prefix("@max:") {
             if let Ok(v) = rest.parse::<f64>() {
                 *pending_max = Some(v);
+            }
+        } else if let Some(rest) = token.strip_prefix("@regex:") {
+            if !rest.is_empty() {
+                *pending_regex = Some(rest.to_string());
             }
         }
     }
